@@ -1,0 +1,345 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#292e33">
+<meta name="description" content="Sade ve kullanışlı zikir sayacı.">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" type="image/png" href="./icons/icon-192.png">
+<title>Zikra</title>
+<style>
+:root {
+  color-scheme: light;
+  --ink: #292f34;
+  --muted: #747b82;
+  --charcoal: #292e33;
+  --cream: #f5f0e8;
+  --paper: #fffdf9;
+  --gold: #b78332;
+  --gold-dark: #8b5e1e;
+  --track: #d9d7d3;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; min-height: 100%; }
+body {
+  min-height: 100svh;
+  background: linear-gradient(180deg, #eeeae4 0%, #f7f4ef 100%);
+  color: var(--ink);
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  overscroll-behavior: none;
+}
+button, input { font: inherit; }
+button { cursor: pointer; touch-action: manipulation; }
+main {
+  width: min(100%, 520px);
+  min-height: 100svh;
+  margin: 0 auto;
+  padding: max(18px, env(safe-area-inset-top)) 24px max(20px, env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.top {
+  width: calc(100% + 48px);
+  margin: calc(max(18px, env(safe-area-inset-top)) * -1) -24px 0;
+  padding: max(30px, calc(env(safe-area-inset-top) + 18px)) 24px 26px;
+  background: var(--charcoal);
+  color: var(--paper);
+  border-radius: 0 0 34px 34px;
+  box-shadow: 0 12px 28px #252a3020;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-shrink: 0;
+}
+h1 {
+  margin: 8px 0 0;
+  font-size: 29px;
+  line-height: 1.2;
+  letter-spacing: -.6px;
+  font-weight: 750;
+}
+.target-wrap {
+  margin-top: 22px;
+  min-height: 58px;
+  width: min(100%, 330px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 8px 22px;
+  background: var(--paper);
+  border: 1px solid #e8e0d5;
+  border-radius: 999px;
+  box-shadow: 0 5px 16px #292e3310;
+  flex-shrink: 0;
+}
+.target-icon { color: var(--gold-dark); font-size: 23px; line-height: 1; }
+.target-label { font-size: 18px; font-weight: 650; white-space: nowrap; }
+#target {
+  width: 92px;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--ink);
+  text-align: left;
+  font-size: 21px;
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+  padding: 3px 0;
+}
+#target:focus { border-bottom: 2px solid var(--gold); }
+.target-hint {
+  color: var(--muted);
+  font-size: 11px;
+  margin-top: 5px;
+  min-height: 14px;
+  text-align: center;
+  flex-shrink: 0;
+}
+.progress-area { width: 100%; margin-top: 20px; flex-shrink: 0; }
+.progress-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  font-size: 18px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.percent { font-size: 20px; }
+.progress {
+  width: 100%;
+  height: 11px;
+  margin-top: 10px;
+  background: var(--track);
+  border-radius: 99px;
+  overflow: hidden;
+}
+.bar {
+  height: 100%;
+  width: 0%;
+  background: var(--charcoal);
+  border-radius: inherit;
+  transition: width .18s ease, background .18s ease;
+}
+.completion {
+  min-height: 29px;
+  margin-top: 8px;
+  text-align: center;
+  font-size: 15px;
+  font-weight: 700;
+  color: transparent;
+  transition: color .18s ease;
+}
+.completion.done { color: var(--gold-dark); }
+.counter-area {
+  width: 100%;
+  flex: 1 0 auto;
+  min-height: 350px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px 0 18px;
+}
+.counter {
+  width: min(76vw, 350px);
+  aspect-ratio: 1;
+  flex-shrink: 0;
+  border: 7px solid #d5d2cd;
+  border-radius: 50%;
+  background: radial-gradient(circle at 42% 34%, #fffefa 0%, var(--cream) 100%);
+  box-shadow: 0 12px 28px #292e331c, inset 0 0 0 3px #ffffffb8;
+  color: var(--ink);
+  font-size: clamp(76px, 20vw, 112px);
+  line-height: 1;
+  font-weight: 800;
+  letter-spacing: -3px;
+  font-variant-numeric: tabular-nums;
+  display: grid;
+  place-items: center;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+  transition: transform .11s ease, background .14s ease, border-color .14s ease, box-shadow .14s ease;
+}
+.counter:active {
+  transform: scale(.965);
+  background: #e8e1d7;
+  box-shadow: 0 5px 14px #292e3322, inset 0 0 0 5px #ffffffb8;
+}
+.counter.done {
+  border-color: #c69a57;
+  background: radial-gradient(circle at 42% 34%, #fff2d9 0%, #ead3ad 100%);
+  color: var(--gold-dark);
+  box-shadow: 0 0 0 4px #b7833220, 0 12px 28px #292e331c, inset 0 0 0 3px #fff8e9;
+}
+.counter.done:active { background: #e5c99d; }
+.controls {
+  width: min(100%, 340px);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 22px;
+  margin-top: 0;
+  padding: 0 0 4px;
+  flex-shrink: 0;
+}
+.control {
+  width: 76px;
+  height: 72px;
+  border: 1px solid #e8e0d5;
+  border-radius: 23px;
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 34px;
+  font-weight: 500;
+  box-shadow: 0 5px 16px #292e3312;
+  transition: transform .1s ease, background .1s ease;
+}
+.control:active { transform: scale(.94); background: #eae4da; }
+.control.reset { color: #ad5146; font-size: 31px; }
+.control.plus {
+  background: var(--charcoal);
+  color: var(--paper);
+  border-color: var(--charcoal);
+  font-size: 39px;
+}
+.control.plus:active { background: #41484f; }
+@media (max-height: 800px) {
+  main {
+    padding-top: max(12px, env(safe-area-inset-top));
+    padding-bottom: max(14px, env(safe-area-inset-bottom));
+  }
+  .top { padding-bottom: 19px; }
+  .target-wrap { margin-top: 15px; min-height: 52px; }
+  .progress-area { margin-top: 13px; }
+  .counter-area { min-height: 290px; padding: 8px 0 12px; }
+  .counter { width: min(70vw, 290px); }
+  .control { width: 68px; height: 64px; }
+}
+@media (max-height: 650px) {
+  .counter-area { min-height: 240px; }
+  .counter { width: min(62vw, 230px); }
+  .target-hint { min-height: 10px; margin-top: 2px; }
+  .completion { min-height: 23px; }
+  .control { height: 58px; }
+}
+</style>
+</head>
+<body>
+<main>
+<header class="top"><h1>Zikra</h1></header>
+
+<div class="target-wrap" aria-label="Hedef sayısı">
+  <span class="target-icon" aria-hidden="true">◎</span>
+  <label class="target-label" for="target">Hedef:</label>
+  <input id="target" type="number" inputmode="numeric" pattern="[0-9]*"
+    min="1" max="9999999" step="1" value="100" aria-label="Hedef sayısı">
+</div>
+
+<div class="target-hint">Hedefi değiştirmek için sayıya dokun</div>
+
+<section class="progress-area" aria-live="polite">
+  <div class="progress-meta">
+    <span id="fraction">0 / 100</span>
+    <span class="percent" id="percent">%0</span>
+  </div>
+  <div class="progress"><div class="bar" id="bar"></div></div>
+  <div class="completion" id="completion"></div>
+</section>
+
+<div class="counter-area">
+  <button class="counter" id="counter" type="button" aria-label="Sayacı artır">0</button>
+</div>
+
+<div class="controls">
+  <button class="control reset" id="reset" type="button" aria-label="Sıfırla">↻</button>
+  <button class="control" id="minus" type="button" aria-label="Bir azalt">−</button>
+  <button class="control plus" id="plus" type="button" aria-label="Bir artır">+</button>
+</div>
+</main>
+
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  let count = Number(localStorage.getItem('zikra-count') || 0);
+  let target = Number(localStorage.getItem('zikra-target') || 100);
+
+  if (!Number.isSafeInteger(count) || count < 0) count = 0;
+  if (!Number.isSafeInteger(target) || target < 1) target = 100;
+  $('target').value = String(target);
+
+  function vibrate(pattern) {
+    try {
+      if (navigator.vibrate) navigator.vibrate(pattern);
+    } catch (_) {}
+  }
+
+  function render() {
+    const done = count >= target;
+    const percent = Math.min(100, Math.floor(count / target * 100));
+    $('counter').textContent = count.toLocaleString('tr-TR');
+    $('counter').classList.toggle('done', done);
+    $('completion').classList.toggle('done', done);
+    $('fraction').textContent =
+      `${count.toLocaleString('tr-TR')} / ${target.toLocaleString('tr-TR')}`;
+    $('percent').textContent = `%${percent}`;
+    $('bar').style.width = `${percent}%`;
+    $('bar').style.background = done ? 'var(--gold)' : 'var(--charcoal)';
+    $('completion').textContent = done ? 'Hedefe ulaşıldı!' : '';
+    localStorage.setItem('zikra-count', String(count));
+    localStorage.setItem('zikra-target', String(target));
+  }
+
+  function increment() {
+    if (count >= target) return;
+    count++;
+    if (count === target) vibrate([90, 55, 180, 60, 260]);
+    else vibrate(25);
+    render();
+  }
+
+  $('counter').addEventListener('click', increment);
+  $('plus').addEventListener('click', increment);
+  $('minus').addEventListener('click', () => {
+    if (count > 0) count--;
+    render();
+  });
+  $('reset').addEventListener('click', () => {
+    count = 0;
+    render();
+  });
+
+  function saveTarget() {
+    const entered = Number($('target').value);
+    if (!Number.isSafeInteger(entered) || entered < 1 || entered > 9999999) {
+      $('target').value = String(target);
+      return;
+    }
+    target = entered;
+    render();
+  }
+
+  $('target').addEventListener('change', saveTarget);
+  $('target').addEventListener('keydown', event => {
+    if (event.key === 'Enter') {
+      saveTarget();
+      $('target').blur();
+    }
+  });
+  render();
+})();
+
+// Yeni proje için bağımsız PWA servis çalışanı
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch(error => {
+      console.error('PWA servis çalışanı kaydedilemedi:', error);
+    });
+  });
+}
+</script>
+</body>
+</html>
